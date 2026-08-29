@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text us</title>
+<style>
+  html,body{height:100%;margin:0;display:flex;align-items:center;justify-content:center;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fafafa}
+  .box{text-align:center;padding:24px}
+  .btn{display:inline-block;padding:14px 28px;border-radius:8px;background:#111;color:#fff;
+    text-decoration:none;font-size:17px}
+  .hint{margin-top:12px;color:#666;font-size:13px}
+</style>
+</head>
+<body>
+<div class="box">
+  <a id="smsBtn" class="btn" href="#">Text us now</a>
+  <div class="hint" id="hint"></div>
+</div>
+<script>
+/**
+ * Config: set the real business number and the message text before publishing.
+ * Everything below is the drop-in mechanics, no visual design assumed.
+ */
+var PHONE = '+15551234567';
+var MESSAGE = 'Hi, I saw your ad and want to know more.';
+
+function detectPlatform(ua) {
+  ua = (ua || '').toLowerCase();
+  if (/iphone|ipad|ipod/.test(ua)) return 'ios';
+  if (/android/.test(ua)) return 'android';
+  return 'other';
+}
+
+function buildSmsLink(phone, body, userAgent) {
+  var platform = detectPlatform(userAgent);
+  var encodedBody = encodeURIComponent(body || '');
+  if (platform === 'ios') return 'sms:' + phone + '&body=' + encodedBody;
+  if (platform === 'android') return 'sms:' + phone + '?body=' + encodedBody;
+  return 'sms:' + phone;
+}
+
+(function () {
+  var link = buildSmsLink(PHONE, MESSAGE, navigator.userAgent);
+  var btn = document.getElementById('smsBtn');
+  btn.href = link;
+
+  var params = new URLSearchParams(window.location.search);
+  if (params.get('autoredirect') !== '0') {
+    // fires the SMS app automatically on load, matching "tap the ad, land straight
+    // in the SMS composer" — remove the query flag (or set autoredirect=0) to require
+    // the user to press the button instead.
+    window.location.href = link;
+  }
+
+  if (detectPlatform(navigator.userAgent) === 'other') {
+    document.getElementById('hint').textContent =
+      'Open this link on a phone to text us directly.';
+  }
+})();
+</script>
+</body>
+</html>
